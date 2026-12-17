@@ -1,0 +1,3 @@
+* text=auto eol=lf
+# Preserve the exact bytes used by the installer and source fingerprints.
+/src/** -text

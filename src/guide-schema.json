@@ -1,0 +1,81 @@
+{
+ "type": "object",
+ "properties": {
+  "topics": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "key": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "terms": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "goal": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "key",
+     "title",
+     "terms",
+     "goal"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "sections": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "key": {
+      "type": "string"
+     },
+     "heading": {
+      "type": "string"
+     },
+     "body": {
+      "type": "string"
+     },
+     "refs": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "required": [
+     "key",
+     "heading",
+     "body",
+     "refs"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "summary": {
+   "type": "string"
+  },
+  "issues": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  }
+ },
+ "required": [
+  "topics",
+  "sections",
+  "summary",
+  "issues"
+ ],
+ "additionalProperties": false
+}

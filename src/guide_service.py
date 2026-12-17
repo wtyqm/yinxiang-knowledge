@@ -257,11 +257,8 @@ def api(c,x):
   return intake(c,x)
  if x.get("action")=="catalog_search":return catalog_search(c,x.get('q'),x.get('full',True),x.get('project',''),x.get('module',''))
  act=x['action'];k=x.get('id','')
- if act in ('ignore','retry','toggle_debug'):
+ if act in ('ignore','retry'):
   with exclusive(),c:
-   if act=='toggle_debug':
-    put(c,'guide.debug','0' if get(c,'guide.debug','1')=='1' else '1')
-    return dict(msg='已更新调试设置')
    issue=next((z for z in mt.current(c) if z['doc']==k),None)
    if not issue or issue['run']!=x.get('run'):raise ValueError('问题已发生变化，请刷新')
    if act=='retry':
@@ -295,7 +292,7 @@ def api(c,x):
  if act=='list':
   # Metadata only; opening the task list must not walk source files.
   s=schedule(c);o=cfg()
-  return dict(issues=mt.current(c),debug=get(c,'guide.debug','1')=='1',schedule=s,due=planned_time(c,s),dailyTokens=o['tokens'],dailyCalls=o['daily'],
+  return dict(issues=mt.current(c),schedule=s,due=planned_time(c,s),dailyTokens=o['tokens'],dailyCalls=o['daily'],
    modules=[json.loads(z[0])|dict(stamp=z[1]) for z in c.execute('select settings,stamp from guide_modules')],
    docs=[dict(z) for z in c.execute("select g.id,g.m,g.project,g.level,g.title,'' summary,g.version,g.stamp,g.state,c.flag,c.url from guides g left join guide_cloud c using(id) order by g.m,g.level,g.title")],
    runs=mt.run_rows(c),

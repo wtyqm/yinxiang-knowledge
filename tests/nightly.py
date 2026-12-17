@@ -2,7 +2,7 @@
 from unittest.mock import patch
 from guide_store import *
 import guide_intake, guide_service as gs, guide_maintenance as mt, guide_cloud as gc
-import guide_search as search, brief_notices as bn, guide_model as gm
+import guide_search as search, guide_model as gm
 import guide_tool_sources as sources
 
 root=ROOT/'project'
@@ -91,7 +91,8 @@ def due():
  gs.run(c,'due')
  row=one(c,'select * from guide_runs order by id desc limit 1')
  data=gs.api(c,dict(action='updates',id=row['id']))['items']
- assert row['phase'] in bn.describe(row['id'],row['phase'],data)
+ runs=gs.api(c,dict(action='list'))['runs']
+ assert runs[0]['id']==row['id'] and runs[0]['status']==row['phase']
  return row,data[0]
 fixture(2,2)
 r,d=due()

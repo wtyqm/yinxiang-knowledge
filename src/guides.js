@@ -54,7 +54,7 @@ async function gload(auto){
    return ['#'+r.id+' · '+gTime(r.start),esc(r.type),esc(r.status||r.phase),r.calls,r.tokens,esc(r.reason)+(fixed?'<p>'+fixed+'</p>':''),gbtn('updates',r.id,'更新详情')]
   })
   html=gcard('维护计划 · '+(s.enabled?'下次 '+gTime(v.due):'已暂停'),
-    gbtn('settings','','调整定时计划与额度')+gbtn('runAll','','立即运行全部模块')+gbtn('toggle_debug','',v.debug?'更新调试已开启 · 关闭':'更新调试已关闭 · 开启')+
+    gbtn('settings','','调整定时计划与额度')+gbtn('runAll','','立即运行全部模块')+
     '<p>'+(s.workdays?'周一至周五 ':'每 '+s.weeks+' 周，星期'+('一二三四五六日'[s.weekday])+' ')+String(s.hour).padStart(2,'0')+':'+String(s.minute).padStart(2,'0')+
     ' 更新模块。检索时核对命中章节，未解决的问题随定时更新重试。每日预算 '+Number(v.dailyTokens).toLocaleString('zh-CN')+' Token，最多 '+v.dailyCalls+' 次调用。手动更新不受本地预算限制，仍计入用量。</p>')+
     gcard('当前问题 · '+active.length,(active.length?'<div class="issue-list">'+issueTable(active)+'</div><p>忽略只关闭本批提醒，下次更新会重试。人工冲突请先核对待合并版本。</p>':'<p>暂无失败或待处理的问题。</p>')+(waiting.length?'<details><summary>待核实 · '+waiting.length+' 篇，随下次更新处理</summary>'+issueTable(waiting)+'</details>':''))+

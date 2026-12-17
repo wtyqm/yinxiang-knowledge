@@ -8,6 +8,7 @@ import observer as ob
 import http.server,urllib.parse,msvcrt,secrets,webbrowser,threading,collections
 from collections import defaultdict
 PORTFILE=D/'viewer.json'
+STOPFILE=D/'viewer.stop'
 def readkb():
     c=sqlite3.connect((DATA/'knowledge.sqlite').as_uri()+'?mode=ro',uri=True,timeout=.4)
     c.row_factory=sqlite3.Row
@@ -285,6 +286,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             n=int(self.headers['Content-Length'])
             if not 0<n<16384:return self.reply(code=400)
             d=json.loads(self.rfile.read(n))
+            srv.last=time.monotonic()
             import guide_service,base
             with contextlib.closing(base.connect()) as c:
                 result=guide_service.api(c,d)
@@ -333,7 +335,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.reply(json.dumps(r,ensure_ascii=False).encode(),'application/json')
         except ConnectionError:return  # Browser cancelled a superseded request.
         except Exception:self.reply(code=503)
-def serve(no_browser=False,idle=900,*,resume_pid=None):
+def stop():
+    if PORTFILE.exists():STOPFILE.touch()
+
+def serve(no_browser=False,idle=None,*,resume_pid=None):
     D.mkdir(parents=True,exist_ok=True)
     if not options_diag()['panel']:return
     with (D/'viewer.lock').open('a+b') as f:
@@ -362,14 +367,28 @@ def serve(no_browser=False,idle=900,*,resume_pid=None):
         with http.server.ThreadingHTTPServer(('127.0.0.1',port),Handler) as srv:
             srv.timeout=1;srv.host='127.0.0.1:'+str(srv.server_port);srv.key=session or secrets.token_urlsafe(32)
             srv.last=time.monotonic()
+            STOPFILE.unlink(missing_ok=True)
             save(PORTFILE,dict(port=srv.server_port,key=srv.key,pid=os.getpid()))
             try:
                 if not no_browser:webbrowser.open('http://'+srv.host+'/#'+srv.key)
-                last=0
-                while time.monotonic()-srv.last<idle and options_diag()['panel']:
-                    if time.monotonic()-last>2:
+                last=None
+                while not STOPFILE.exists() and options_diag()['panel']:
+                    # Hidden tabs stop polling. Keep their port and key, but pause spool scans.
+                    current=time.monotonic()
+                    elapsed=current-srv.last
+                    if idle is not None and elapsed>=idle:break
+                    if elapsed<30 and (last is None or current-last>2):
                         drain(100);last=time.monotonic()
                     srv.handle_request()
-            finally:PORTFILE.unlink(missing_ok=True)
-if __name__=='__main__':serve('--headless' in sys.argv,5 if '--test-idle' in sys.argv else 900)
+            finally:
+                PORTFILE.unlink(missing_ok=True)
+                STOPFILE.unlink(missing_ok=True)
+if __name__=='__main__':
+    if '--stop' in sys.argv:
+        stop()
+        for _ in range(50):
+            if not STOPFILE.exists():break
+            time.sleep(.1)
+        else:sys.exit('Viewer did not acknowledge stop')
+    else:serve(no_browser='--headless' in sys.argv,idle=5 if '--test-idle' in sys.argv else None)
 

@@ -36,9 +36,16 @@ $new = git rev-parse HEAD
 & $py -I -B -X utf8 scripts/manage.py deploy --from $old --to $new
 ```
 
-在无活动任务的维护窗口关闭知识中心，避开提交新问题和自动更新。确认清单后执行部署并重新比较。
+桌面的“知识库调试中心”按需启动本机服务。切到其他标签页或关闭浏览器后，服务会保留本次登录期间的端口和会话，重复打开快捷方式会复用该服务。连续 30 秒没有已授权的接口请求时，服务暂停扫描诊断队列，收到请求后恢复。
+
+在无活动任务的维护窗口关闭知识中心，避开提交新问题和自动更新。使用下方命令停止新版服务并释放部署锁。确认清单后执行部署并重新比较。维护后从桌面重新打开，旧标签页的会话随服务停止而失效。
 
 ```powershell
+$viewer = "$HOME/.codex/yinxiang-auto-backup/knowledge/dashboard.py"
+if (Select-String -LiteralPath $viewer -SimpleMatch "'--stop'" -Quiet) {
+    & $py -I -B -X utf8 $viewer --stop
+    if ($LASTEXITCODE) { throw '知识中心未确认停止' }
+}
 & $py -I -B -X utf8 scripts/manage.py deploy --from $old --to $new --apply
 & $py -I -B -X utf8 scripts/manage.py check --to $new
 & "$HOME/.codex/yinxiang-auto-backup/knowledge/knowledge.ps1" status
